@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <span class="hero-badge" id="hero-location"></span>
+      <h1 class="hero-title" id="hero-name"></h1>
+      <p class="hero-headline" id="hero-headline"></p>
+      <p class="hero-bio" id="hero-bio"></p>
+      <nav class="site-nav" aria-label="Section navigation">
+        <a class="nav-link" href="#experience">Work Experience</a>
+        <a class="nav-link" href="#projects">Projects</a>
+        <a class="nav-link" href="#education">Education</a>
+        <a class="nav-link" href="#files">Files &amp; Downloads</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="experience" class="section" aria-labelledby="experience-heading">
+      <h2 id="experience-heading" class="section-title">Work Experience</h2>
+      <div id="experience-list" class="card-stack"></div>
+    </section>
+
+    <section id="projects" class="section" aria-labelledby="projects-heading">
+      <h2 id="projects-heading" class="section-title">Projects</h2>
+      <div id="projects-list" class="card-grid"></div>
+    </section>
+
+    <section id="education" class="section" aria-labelledby="education-heading">
+      <h2 id="education-heading" class="section-title">Education</h2>
+      <div id="education-list" class="card-stack"></div>
+    </section>
+
+    <section id="files" class="section" aria-labelledby="files-heading">
+      <h2 id="files-heading" class="section-title">Files &amp; Downloads</h2>
+      <div id="files-list" class="card-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p id="footer-text"></p>
+    </div>
+  </footer>
+
+  <script src="content.js"></script>
+  <script>
+    (function () {
+      var data = window.PORTFOLIO_DATA || {};
+      var cfg = data.siteConfig || {};
+
+      document.title = (cfg.name ? cfg.name + " | Portfolio" : "Portfolio");
+      document.getElementById("hero-location").textContent = cfg.location || "";
+      document.getElementById("hero-name").textContent = cfg.name || "";
+      document.getElementById("hero-headline").textContent = cfg.headline || "";
+      document.getElementById("hero-bio").textContent = cfg.bio || "";
+      document.getElementById("footer-text").textContent =
+        (cfg.name || "Portfolio") + " — Built on GitHub Pages. Edit content.js to update.";
+
+      function createEl(tag, className, text) {
+        var el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined && text !== null) el.textContent = text;
+        return el;
+      }
+
+      var expRoot = document.getElementById("experience-list");
+      (data.experiences || []).forEach(function (item) {
+        var card = createEl("article", "card");
+        var header = createEl("div", "card-header");
+        header.appendChild(createEl("h3", "card-title", item.role));
+        header.appendChild(createEl("span", "card-meta", item.period));
+        card.appendChild(header);
+
+        card.appendChild(createEl("p", "card-subtitle", item.company + (item.location ? " — " + item.location : "")));
+
+        if (Array.isArray(item.highlights) && item.highlights.length) {
+          var ul = createEl("ul", "card-list");
+          item.highlights.forEach(function (hl) {
+            ul.appendChild(createEl("li", "", hl));
+          });
+          card.appendChild(ul);
+        }
+        expRoot.appendChild(card);
+      });
+
+      var projRoot = document.getElementById("projects-list");
+      (data.projects || []).forEach(function (item) {
+        var card = createEl("article", "card");
+        if (item.category) {
+          card.appendChild(createEl("span", "card-meta", item.category));
+        }
+        card.appendChild(createEl("h3", "card-title", item.title));
+        card.appendChild(createEl("p", "card-description", item.description));
+        projRoot.appendChild(card);
+      });
+
+      var eduRoot = document.getElementById("education-list");
+      (data.education || []).forEach(function (item) {
+        var card = createEl("article", "card");
+        var header = createEl("div", "card-header");
+        header.appendChild(createEl("h3", "card-title", item.degree));
+        header.appendChild(createEl("span", "card-meta", item.status));
+        card.appendChild(header);
+
+        card.appendChild(createEl("p", "card-subtitle", item.institution + (item.location ? " — " + item.location : "")));
+        if (item.details) {
+          card.appendChild(createEl("p", "card-description", item.details));
+        }
+        eduRoot.appendChild(card);
+      });
+
+      var filesRoot = document.getElementById("files-list");
+      (data.files || []).forEach(function (item) {
+        var card = createEl("article", "card file-card");
+        var top = createEl("div");
+        if (item.type) {
+          top.appendChild(createEl("span", "card-meta", item.type));
+        }
+        top.appendChild(createEl("h3", "card-title", item.title));
+        if (item.description) {
+          top.appendChild(createEl("p", "card-description", item.description));
+        }
+        card.appendChild(top);
+
+        var link = createEl("a", "file-btn", "Open / Download");
+        link.href = item.path;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        card.appendChild(link);
+        filesRoot.appendChild(card);
+      });
+    })();
+  </script>
+</body>
+</html>
